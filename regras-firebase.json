@@ -1,0 +1,29 @@
+{
+  "rules": {
+    "salas": {
+      "$s": {
+        ".write": "auth != null && ((!data.exists() && newData.child('host').val() === auth.uid) || data.child('host').val() === auth.uid)",
+        "publico": { ".read": "auth != null" },
+        "pessoas": { ".read": "auth != null" },
+        "donos": {
+          ".read": "auth != null",
+          "$p": {
+            ".write": "auth != null && root.child('salas/' + $s + '/pessoas/' + $p).exists() && (!data.exists() || data.val() === auth.uid) && (!newData.exists() || newData.val() === auth.uid)"
+          }
+        },
+        "respostas": {
+          ".read": "auth != null && root.child('salas/' + $s + '/host').val() === auth.uid",
+          "$q": {
+            "$p": {
+              ".write": "auth != null && !data.exists() && newData.exists() && root.child('salas/' + $s + '/donos/' + $p).val() === auth.uid && root.child('salas/' + $s + '/publico/fase').val() === 'ask' && root.child('salas/' + $s + '/publico/q').val() === $q",
+              ".validate": "newData.hasChildren(['o', 't'])",
+              "o": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3" },
+              "t": { ".validate": "newData.val() === now" },
+              "$outro": { ".validate": false }
+            }
+          }
+        }
+      }
+    }
+  }
+}
