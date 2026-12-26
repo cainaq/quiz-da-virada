@@ -7,7 +7,7 @@ const SKIN=['#ffdcc2','#f0bd95','#d1935f','#a5693f','#6f4328'],HAIR=['#2a1b18','
 const HN=['Curto','Longo','Cacheado','Coque','Careca','Chanel'],BN=['Sem barba','Barba','Bigode'],XN=['Nenhum','Óculos','Óculos escuros','Chapéu','Boné'];
 
 function face(p){
- if(p.photo)return `<img class="ph" alt="" src="${esc(p.photo)}">`;
+ if(p.photo)return `<img class="${p.cut?'cut':'ph'}" alt="" src="${esc(p.photo)}">`;
  const s=SKIN[p.skin],h=HAIR[p.hc],c=SHIRT[p.shirt],x=p.extra;
  const back=p.hair==1?`<path fill="${h}" d="M25 45C22 8 78 8 75 45L81 88Q50 98 19 88Z"/>`:p.hair==5?`<path fill="${h}" d="M24 44C22 10 78 10 76 44L77 68H23Z"/>`:p.hair==2?`<g fill="${h}"><circle cx="50" cy="27" r="22"/><circle cx="30" cy="36" r="14"/><circle cx="70" cy="36" r="14"/><circle cx="27" cy="52" r="9"/><circle cx="73" cy="52" r="9"/></g>`:p.hair==3?`<circle cx="50" cy="12" r="10" fill="${h}"/>`:'';
  const base=back+`<path fill="${c}" d="M13 108C13 88 32 82 50 82S87 88 87 108Z"/><path fill="${s}" d="M41 66h18v17q-9 9-18 0Z"/><circle cx="29" cy="49" r="5" fill="${s}"/><circle cx="71" cy="49" r="5" fill="${s}"/><ellipse cx="50" cy="47" rx="21" ry="25" fill="${s}"/>`;

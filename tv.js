@@ -100,7 +100,13 @@ dlg.addEventListener('input',e=>{const m=e.target.id.match(/^q(\d+)(t|e|o)(\d?)$
  if(m){const q=S.qs[m[1]];if(m[2]=='t')q.t=e.target.value;else if(m[2]=='e')q.easy=e.target.checked;else q.o[m[3]]=e.target.value;save();return}
  const n=e.target.id.slice(2);if(['skin','hair','hc','beard','extra','shirt'].includes(n)&&e.target.id[0]=='e'){ed[n]=+e.target.value;$('pv').innerHTML=face(ed)}});
 dlg.addEventListener('change',e=>{const f=e.target.id=='e-file'&&e.target.files[0];if(!f)return;const im=new Image,u=URL.createObjectURL(f);
- im.onload=()=>{const c=document.createElement('canvas');c.width=160;c.height=176;const s=Math.max(160/im.width,176/im.height),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,160,176);x.drawImage(im,(160-im.width*s)/2,(176-im.height*s)*.3,im.width*s,im.height*s);ed.photo=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(u);if($('pv'))$('pv').innerHTML=face(ed)};
+ im.onload=()=>{const c=document.createElement('canvas');c.width=240;c.height=264;const x=c.getContext('2d',{willReadFrequently:true}),s=Math.max(240/im.width,264/im.height);
+  x.drawImage(im,(240-im.width*s)/2,(264-im.height*s)*.3,im.width*s,im.height*s);
+  // imagem com fundo transparente (avatar recortado) entra sem moldura; foto comum ganha moldura
+  ed.cut=[2,237].every(k=>x.getImageData(k,2,1,1).data[3]<10);
+  if(ed.cut)ed.photo=c.toDataURL('image/webp',.9);
+  else{const d=document.createElement('canvas');d.width=160;d.height=176;d.getContext('2d').drawImage(c,0,0,160,176);ed.photo=d.toDataURL('image/jpeg',.8)}
+  URL.revokeObjectURL(u);if($('pv'))$('pv').innerHTML=face(ed)};
  im.onerror=()=>{$('pv').textContent='Não consegui abrir essa imagem. Tente JPG ou PNG.'};im.src=u});
 
 const act={
@@ -108,7 +114,7 @@ const act={
  setnames(){const l=$('dn').value.split('\n').map(x=>x.trim()).filter(Boolean);S.title=$('dt').value.trim()||'Quiz da virada';
   if(l.length){const old=S.sample?[]:[...S.people];S.people=l.map((n,i)=>{const k=old.findIndex(p=>p.name==n);return k<0?person(n,i):old.splice(k,1)[0]});S.sample=false}dlg.close()},
  edit:b=>openEdit(S.people.find(p=>p.id==b.dataset.id)),
- nophoto(){delete ed.photo;$('e-file').value='';$('pv').innerHTML=face(ed)},
+ nophoto(){delete ed.photo;delete ed.cut;$('e-file').value='';$('pv').innerHTML=face(ed)},
  setp(){ed.name=$('e-name').value.trim()||ed.name;S.people=S.people.map(p=>p.id==ed.id?ed:p);S.sample=false;dlg.close()},
  del(){S.people=S.people.filter(p=>p.id!=ed.id);dlg.close()},
  free(){go('donos/'+ed.id,null);dlg.close()},
