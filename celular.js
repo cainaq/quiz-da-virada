@@ -23,7 +23,7 @@ function render(){
  const pts=pub.pts||{},g=pub.ganho||{},ps=lista().filter(p=>donos[p.id]||pts[p.id]).sort((a,b)=>(pts[b.id]||0)-(pts[a.id]||0)||a.name.localeCompare(b.name)),ids=ps.map(p=>p.id);
  const cara=`<div class="face">${face(m)}${esc(m.name)}</div>`,minha=enviada.q==pub.q?enviada:null;
  if(f=='lobby')tela(cara+'<p class="big">Você está no jogo!</p><p class="wait">Agora é só esperar começar.</p><button data-a="sair">Trocar de avatar</button>');
- else if(f=='ask')tela(`<b>Pergunta ${+pub.i} de ${+pub.n}</b><h2 class="q">${esc(pub.t)}</h2><div class="opts">`+pub.opts.map((o,i)=>`<button data-a="resp" data-i="${i}" style="--c:${COL[i]}" class="${minha&&minha.o==i?'sent':''}" ${minha?'disabled':''}><u>${i+1}</u><span>${esc(o)}</span></button>`).join('')+`</div><p class="wait" role="status">${esc(aviso)}</p>`);
+ else if(f=='ask')tela(`<b>Pergunta ${+pub.i} de ${+pub.n}</b><b>${esc(pub.valor||'')}</b><h2 class="q">${esc(pub.t)}</h2><div class="opts">`+pub.opts.map((o,i)=>`<button data-a="resp" data-i="${i}" style="--c:${COL[i]}" class="${minha&&minha.o==i?'sent':''}" ${minha?'disabled':''}><u>${i+1}</u><span>${esc(o)}</span></button>`).join('')+`</div><p class="wait" role="status">${esc(aviso)}</p>`);
  else if(f=='fechada')tela(cara+'<p class="big">Tempo encerrado!</p><p class="wait">Olhe para a TV.</p>');
  else if(f=='reveal')tela(cara+`<p class="big" role="status">${g[m.id]?'Acertou! +'+(+g[m.id]):minha?'Não foi dessa vez':'Sem resposta'}</p><p class="wait">Resposta certa: ${esc(pub.opts[pub.certa])}</p>`);
  else tela(cara+`<p class="big">${f=='end'?'Fim de jogo! ':''}${placeOf(m.id,pts,ids)}º lugar</p><p class="wait">${+(pts[m.id]||0)} pontos</p>`+rankHTML(ps,pts,f=='rank'?g:{},m.id))}

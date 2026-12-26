@@ -33,7 +33,7 @@ No repositório: **Settings > Pages > Deploy from a branch**, escolha `main` e `
 3. Clique em **Começar**. A pergunta fecha quando todos respondem ou o tempo acaba; depois aparecem a resposta e o ranking.
 4. Clique em **Próxima pergunta**. No fim, aparece o pódio.
 
-**Pontos:** 100 por acerto, mais até 50 pela rapidez (dá para desligar). A última pergunta vale o dobro.
+**Pontos:** fácil 100, médio 200, difícil 300, mais até 50 pela rapidez (dá para desligar). A última pergunta vale o dobro. O jogo começa pelas fáceis e termina nas difíceis; o nível de cada pergunta é escolhido em **Perguntas**.
 
 **Quem não tem celular** pode jogar em dupla: cadastre um avatar como "Ana e Theo".
 
