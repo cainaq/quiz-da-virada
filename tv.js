@@ -75,7 +75,7 @@ function note(t){$('msg')&&($('msg').textContent=t)}
 
 const sel=(id,v,o)=>`<select id="${id}">`+o.map(([a,b])=>`<option value="${a}" ${a==v?'selected':''}>${b}</option>`).join('')+'</select>';
 const grid=()=>`<div id="people" class="${net?'join':''}">`+S.people.map(p=>`<button class="p ${donos[p.id]?'in':''}" data-a="edit" data-id="${esc(p.id)}">${face(p)}<b>${esc(p.name)}</b></button>`).join('')+'</div>';
-const entrada=()=>net?`<div class="entry">${qr()}<span><b>Entre pelo celular</b>Aponte a câmera e escolha o seu avatar.<br>Sala <strong>${S.sala}</strong></span></div>`:'';
+const entrada=()=>net?`<div class="entry" data-a="sala" role="button" tabindex="0" aria-label="Ampliar o QR code">${qr()}<span><b>Entre pelo celular</b>Aponte a câmera e escolha o seu avatar.<br>Clique aqui para ampliar. Sala <strong>${S.sala}</strong></span></div>`:'';
 
 function render(){
  stop();const g=S.game,ph=S.phase;let h='';
@@ -102,7 +102,7 @@ function openEdit(p){ed={...p};const o=(n,l,a)=>`<label>${l}${sel('e-'+n,ed[n],a
  ${donos[ed.id]?'<button data-a="free">Liberar avatar (outra pessoa entrou com ele)</button>':''}<div class="row"><button data-a="del">Remover</button><button data-a="close">Cancelar</button><button class="go" data-a="setp">Salvar</button></div>`;dlg.showModal()}
 function openQs(at=-1){dlg.innerHTML=`<h2>${S.qs.length} perguntas</h2><p style="margin:0 0 10px">A primeira resposta é a certa. Na tela, a ordem é embaralhada.</p><button data-a="addq">Adicionar pergunta</button><div id="ql">`+S.qs.map((q,i)=>`<details data-q="${i}" ${i==at?'open':''}><summary>${esc(q.t||'Nova pergunta')}</summary>${field('q'+i+'t','Pergunta',q.t)}<div class="two">${[0,1,2,3].map(k=>field('q'+i+'o'+k,k?'Errada':'Certa',q.o[k]||'')).join('')}</div><label>Nível${sel('q'+i+'n',q.nivel,[1,2,3].map(k=>[k,NIVEL[k]+' ('+PONTOS[k]+' pontos)']))}</label><button data-a="delq" data-i="${i}">Excluir</button></details>`).join('')+`</div><div class="row"><button class="go" data-a="closeq">Pronto</button></div>`;if(!dlg.open)dlg.showModal()}
 const clean=()=>{S.qs=S.qs.filter(q=>q.t.trim()&&q.o[0].trim()&&q.o.filter(x=>x.trim()).length>1)};
-dlg.addEventListener('close',()=>{if(S.phase=='lobby'){if($('ql'))clean();dlg.innerHTML='';render();sync()}});
+dlg.addEventListener('close',()=>{dlg.className='';if(S.phase=='lobby'){if($('ql'))clean();dlg.innerHTML='';render();sync()}});
 dlg.addEventListener('input',e=>{const m=e.target.id.match(/^q(\d+)(t|n|o)(\d?)$/);
  if(m){const q=S.qs[m[1]];if(m[2]=='t')q.t=e.target.value;else if(m[2]=='n')q.nivel=+e.target.value;else q.o[m[3]]=e.target.value;save();return}
  const n=e.target.id.slice(2);if(['skin','hair','hc','beard','extra','shirt'].includes(n)&&e.target.id[0]=='e'){ed[n]=+e.target.value;$('pv').innerHTML=face(ed)}});
@@ -128,7 +128,8 @@ const act={
  addq(){S.qs.unshift({t:'',o:['','','',''],nivel:2});openQs(0);$('q0t').focus()},
  delq(b){S.qs.splice(+b.dataset.i,1);openQs()},closeq:()=>dlg.close(),
  anular(){const g=S.game;g.pts={...g.back};g.gain={};render();publicar()},
- sala(){dlg.innerHTML='<h2>Entrar no jogo</h2>'+entrada()+'<p>'+esc(link())+'</p><div class="row"><button class="go" data-a="close">Fechar</button></div>';dlg.showModal()},
+ sala(){if(dlg.open)return;dlg.className='qrz';dlg.innerHTML=`<div class="qrg">${qr()}</div><div class="qrt"><h2>Entre pelo celular</h2><p>Aponte a câmera para o código ou digite no navegador:</p><p class="url">${esc(link().split('#')[0].replace(/^https?:\/\//,''))}</p><p>Código da sala</p><p class="cod">${S.sala}</p><p id="cop" role="status"></p><div class="row"><button data-a="copiar">Copiar link</button><button class="go" data-a="close">Fechar</button></div></div>`;dlg.showModal()},
+ copiar(){navigator.clipboard.writeText(link()).then(()=>$('cop').textContent='Link copiado! Cole no grupo do WhatsApp.',()=>$('cop').textContent=link())},
  home(){dlg.innerHTML='<h2>Encerrar o jogo?</h2><p>A pontuação desta partida será apagada. Participantes e perguntas continuam salvos.</p><div class="row"><button data-a="close">Continuar jogando</button><button class="go" data-a="lobby">Encerrar</button></div>';dlg.showModal()},
  lobby(){S.phase='lobby';S.game=null;if(dlg.open)dlg.close();else{render();sync()}},
  snd(b){S.sound=!S.sound;b.textContent=S.sound?'Som ligado':'Som desligado';save()},
@@ -137,6 +138,7 @@ const act={
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act[b.dataset.a](b)});
 app.addEventListener('change',e=>{const k=e.target.id,v=e.target.value;if(['rounds','secs','bonus'].includes(k)){S[k]=k=='bonus'?v=='1':v;save()}});
 
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.classList.contains('entry'))act.sala()});
 async function iniciar(){
  $('sky').innerHTML=skyHTML;
  try{const l=JSON.parse(localStorage.getItem(KEY));if(l&&l.people)S={...S,...l}}catch(e){}

@@ -67,3 +67,9 @@ details{border-top:2px solid #dcdcea;padding:6px 0}summary{cursor:pointer;paddin
 .phone #people{gap:10px}.phone .p{width:calc(33% - 8px);background:var(--deep);padding:10px 4px}.phone .p:disabled{opacity:.35;cursor:not-allowed}
 .phone .face{width:130px}
 img.cut{object-fit:contain}
+.entry{cursor:zoom-in}
+dialog.qrz{width:96vw;max-width:none;height:94vh;max-height:none;padding:2vh 2vw}
+dialog.qrz[open]{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3vw}
+.qrg svg{display:block;width:min(88vh,56vw);height:auto}.qrt{flex:1 1 280px;max-width:560px}
+.qrt h2{font-size:clamp(30px,4vw,60px)}.qrt p{margin:0 0 10px;font-size:clamp(17px,1.6vw,26px)}
+.qrt .url{font-weight:900;overflow-wrap:anywhere}.qrt .cod{font-weight:900;font-size:clamp(44px,6vw,96px);line-height:1;letter-spacing:.08em}.qrt .row{justify-content:flex-start}
